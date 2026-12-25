@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d2a22">
+<title>Boulevard Residence - Type U</title>
+<link rel="preload" href="fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?6">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body class="is-plan">
+<canvas id="view" tabindex="0" aria-label="جولة داخل الشقة"></canvas>
+<div id="fade"></div>
+<div id="pins"></div>
+
+<header id="title">
+  <p class="proj" dir="ltr">Boulevard Residence</p>
+  <h1 dir="ltr">Type U</h1>
+  <p class="lead">شقة دور أرضي بتفتح على الجاردن. لف فيها أوضة أوضة، واطلع اتمشى في الكومباوند.</p>
+  <dl class="facts"><div><dd>150</dd><dt>متر مربع</dt></div><div><dd>3</dd><dt>غرف نوم</dt></div><div><dd>3</dd><dt>حمامات</dt></div></dl>
+  <div id="start">
+    <button id="tourGo" class="main" disabled><span id="enterText">بنجهّز الشقة</span></button>
+    <button id="enter" class="quiet" disabled>امشي براحتك</button>
+  </div>
+  <p id="startHint">أو دوس على أي أوضة في المسقط وابدأ منها.</p>
+</header>
+
+<section id="plan" aria-label="المسقط الأفقي">
+  <svg id="planSvg" role="group" aria-label="دوس على أي غرفة عشان تدخلها"></svg>
+</section>
+<p id="note">التوزيع والمقاسات من مسقط Type U. الارتفاعات والتشطيب والفرش وشكل الكومباوند تصوّر مقترح، ومش جزء من مواصفات البيع.</p>
+
+<div id="room" aria-live="polite"><strong></strong><span></span></div>
+<nav id="tools" aria-label="أدوات الجولة">
+  <button id="listGo" aria-expanded="false" aria-controls="list">المزايا</button>
+  <button id="bigPlan">المسقط</button>
+  <button id="full">ملء الشاشة</button>
+</nav>
+<div id="mood" role="group" aria-label="الوقت والإضاءة">
+  <button data-m="day" aria-pressed="true">نهار</button><button data-m="dusk" aria-pressed="false">غروب</button><button data-m="night" aria-pressed="false">ليل</button>
+  <button id="lamps" aria-pressed="true">الأنوار</button>
+</div>
+
+<article id="card" hidden aria-live="polite">
+  <button id="cardX" aria-label="اقفل الشرح">إغلاق</button>
+  <p class="count"></p>
+  <h2></h2>
+  <p class="say"></p>
+  <dl class="spec"></dl>
+  <p class="idea">تصوّر مقترح، مش من المسقط.</p>
+  <div class="move"><button id="prev">السابق</button><button id="next">التالي</button><button id="auto" aria-pressed="false">شغّل الجولة</button></div>
+  <i class="run"></i>
+</article>
+
+<aside id="list" hidden aria-label="كل المزايا"><button id="listX">إغلاق</button><div id="listIn"></div></aside>
+<p id="how"></p>
+<div id="stick" aria-hidden="true"><i></i></div>
+<script>
+// if the graphics card refuses, say so and offer a way out instead of loading forever
+window.stuck = why => { const b = document.querySelector('#tourGo'); b.disabled = false; b.onclick = () => location.reload(); document.querySelector('#enterText').textContent = 'جرّب تاني'; document.querySelector('#startHint').textContent = why; };
+addEventListener('error', e => { if (/WebGL/i.test(e.message || '')) stuck('الجهاز مش قادر يفتح العرض ثلاثي الأبعاد دلوقتي. اقفل البرامج والتابات التقيلة وجرّب تاني.'); });
+</script>
+<script type="module" src="tour.js?13"></script>
+</body>
+</html>
