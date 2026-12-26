@@ -70,6 +70,6 @@ function gather(i, E, O, n, wn) { through = !(F[i] & 2);
 }
 parentPort.on('message', ({ job, a, b, pass, n, nOut, wn, set }) => { A = set === 'A';
   const E = pass & 1 ? B0 : B1, O = pass & 1 ? B1 : B0;
-  for (let i = a; i < b; i++) { if (W.day && F[i] & 2) continue; s0 = Math.imul(i + 1, 0x9E3779B1) ^ (pass * 7919); rnd(); rnd(); if (job === 'direct') { direct(i); const j = i * 3; B0[j] = D[j]; B0[j + 1] = D[j + 1]; B0[j + 2] = D[j + 2]; } else gather(i, E, O, F[i] & 2 ? nOut : n, wn); }
+  for (let i = a; i < b; i++) { if (W.keep[i] || W.day && F[i] & 2) continue; s0 = Math.imul(i + 1, 0x9E3779B1) ^ (pass * 7919); rnd(); rnd(); if (job === 'direct') { direct(i); const j = i * 3; B0[j] = D[j]; B0[j + 1] = D[j + 1]; B0[j + 2] = D[j + 2]; } else gather(i, E, O, F[i] & 2 ? nOut : n, wn); }
   parentPort.postMessage(0);
 });

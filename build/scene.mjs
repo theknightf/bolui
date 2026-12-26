@@ -3,6 +3,7 @@ import { THREE, Obj, rnd, cushion, pillow, cyl, sph, lathe, latheS, tube, torus,
 import { H, openings, walls } from './plan.mjs';
 import { buildGarden } from './garden.mjs';
 import { model, put } from './ph.mjs';
+import { bedding } from './cloth.mjs';
 const PI = Math.PI, W = PI / 2, E = -PI / 2, S = PI; // back against West wall faces +x, etc.
 const O = (r, n) => new Obj(r, n);
 const warm = k => [1.04 * k, .70 * k, .36 * k], soft = k => [1.02 * k, .75 * k, .45 * k]; // 2700K-ish lamps, 3000K downlights
@@ -120,10 +121,7 @@ function bed(R, name, w, x, z, rot, c) {
   for (let i = 0; i < n; i++) o.box(c.head, hw / n - .003, c.hh ?? 1.15, .09, -hw / 2 + hw * (i + .5) / n, .06, .05, { r: .032, seg: .16 });
   o.box(c.head, w + .06, .24, L, 0, .08, .09 + L / 2, { r: .03 }).box('black', w - .1, .08, L - .2, 0, 0, .09 + L / 2);
   o.add('linenWhite', cushion(w - .02, .24, L - .06, { r: .06, crown: .01 }), 0, .43, .1 + L / 2);
-  const dl = L * .70, dz = .12 + L - dl / 2; // duvet drapes over the sides
-  o.add('linenWhite', rbox(w + .11, .30, dl + .05, .075, .075, (X, Y, Z, u, v, t) => { const side = Math.max(0, Math.abs(u) - .86) / .14; return [X + .014 * side * Math.sin(Z * 13), Y + (Y > 0 ? .035 * (1 - u ** 4) * (1 - t ** 4) + .008 * Math.sin(X * 7 + 2 * Math.sin(Z * 5)) * Math.cos(Z * 6 + X * 3) + .004 * Math.sin(X * 19 + Z * 11) : 0), Z + .008 * Math.sin(X * 9) * Math.max(0, t)]; }), 0, .455, dz);
-  o.add(c.sheet ?? 'linenSand', rbox(w + .125, .06, .34, .028, .07, (X, Y, Z, u) => [X, Y + (Y > 0 ? .012 * Math.sin(X * 8) * Math.cos(Z * 15) + .02 * (1 - u ** 4) : 0), Z + .012 * Math.sin(X * 5)]), 0, .605, dz - dl / 2 + .1);
-  o.add(c.throw, rbox(w + .145, .33, .52, .06, .06, (X, Y, Z, u, v, t) => [X, Y + (Y > 0 ? .032 * (1 - u ** 4) + .01 * Math.sin(X * 11 + Z * 7) : 0), Z + .02 * Math.sin(X * 6)]), 0, .462, L - .18);
+  { const q = bedding({ Bed_King: 'king', Bed_140: 'b140', Bed_120: 'b120' }[name], w), T = { linenTaupe: 'throwTaupe', linenSage: 'throwSage' }[c.throw]; o.add('bedWhite', q.duvet).add('bedSand', q.cuff).add(T, q.thr).add(T, q.fringe); }
   const two = w > 1.3; for (const s of two ? [-1, 1] : [0]) { const pw = two ? w / 2 - .08 : w - .25; o.add('linenWhite', pillow(pw, .5, .2), s * w / 4, .73, .23, { rx: -.42 }).add(c.sheet ?? 'linenSand', pillow(pw * .92, .46, .18), s * w / 4, .72, .38, { rx: -.55 }); }
   o.add(c.accent, pillow(two ? .62 : .42, .3, .14), 0, .69, .56, { rx: -.6 });
   o.col(-hw / 2, 0, hw / 2, L + .1).place(x, z, rot);

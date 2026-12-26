@@ -4,6 +4,8 @@ import { mergeVertices, mergeGeometries } from 'three/examples/jsm/utils/BufferG
 import fs from 'node:fs';
 export { THREE };
 
+// after every object the sequence returns to its recorded state, so editing one object never moves another
+const SEEDS = fs.existsSync('seeds.json') && !process.env.RESEED ? JSON.parse(fs.readFileSync('seeds.json')) : null, seen = {}; const isolate = (o) => { const k = o.room + '/' + o.name, n = seen[k] = (seen[k] || 0) + 1, id = k + (n > 1 ? '#' + n : ''); if (SEEDS) { if (id in SEEDS) seed = SEEDS[id]; } else (globalThis.SEEDLOG ||= {})[id] = seed; };
 let seed = 7; export const rnd = (a = 0, b = 1) => { seed = (seed * 1664525 + 1013904223) >>> 0; return a + (b - a) * seed / 4294967296; };
 const lin = h => [h >> 16 & 255, h >> 8 & 255, h & 255].map(c => { c /= 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
 
@@ -14,6 +16,8 @@ M('paintSage', { t: 'paint', c: 0xc6c6b4, r: 1 }); M('paintSand', { t: 'paint', 
 M('stoneFloor', { t: 'stoneFloor' }); M('oakFloor', { t: 'oakFloor' }); M('bathFloor', { t: 'bathFloor' }); M('travWall', { t: 'travWall' }); M('tileWall', { t: 'tileWall' });
 M('paving', { t: 'paving' }); M('grass', { t: 'grass' }); M('oak', { t: 'oak', wood: 1 }); M('walnut', { t: 'walnut', wood: 1 }); M('marble', { t: 'marble' });
 M('boucle', { t: 'boucle' }); M('boucleSand', { t: 'boucle', c: 0xd9c3a5 }); M('linenWhite', { t: 'linen', c: 0xf7f3ec }); M('linenSand', { t: 'linen', c: 0xcfb998 }); M('linenTaupe', { t: 'linen', c: 0x8d7a66 });
+M('bedWhite', { t: 'bedlinen', c: 0xf7f3ec }); M('bedSand', { t: 'bedlinen', c: 0xd8c4a4 }); M('throwTaupe', { t: 'terry', c: 0x8a735c, nk: 1.6 }); M('throwSage', { t: 'terry', c: 0x87906f, nk: 1.6 });
+M('pavers', { t: 'pavers', nk: 1.3 }); M('kerb', { t: 'kerb' }); M('coping', { t: 'kerb', c: 0xfff2dc }); M('poolTile', { c: 0x5c9ea3, r: .25 });
 M('linenSage', { t: 'linen', c: 0x8d947b }); M('linenRust', { t: 'linen', c: 0xa9663f }); M('linenChar', { t: 'linen', c: 0x4b4540 }); M('drape', { t: 'linen', c: 0xdccfbb, two: 1 }); M('towel', { t: 'terry', c: 0xfffaf0 });
 M('sheer', { t: 'linen', c: 0xffffff, two: 1, noCast: 1, o: .38 }); M('rug', { t: 'rug' }); M('leather', { t: 'leather' });
 M('leaf', { t: 'leaf', two: 1 }); M('foliage', { c: 0x5c7340, r: .7, two: 1 }); M('foliageDark', { c: 0x3c5630, r: .7, two: 1 }); M('foliageLight', { c: 0x87985a, r: .7, two: 1 }); M('bloom', { c: 0xc93f78, r: .7, two: 1 }); M('soil', { c: 0x33261c, r: 1 }); M('bark', { t: 'barkT', c: 0xffffff, r: 1 });
@@ -23,7 +27,7 @@ M('glassBlack', { c: 0x0b0b0c, r: .05 }); M('screen', { c: 0x070708, r: .1 }); M
 M('glass', { c: 0xf2f7f5, r: .02, noCast: 1, o: .10, two: 1 }); M('mirror', { c: 0xf2f2f2, r: .02, m: 1 });
 M('shade', { c: 0xfff0d6, r: .9, noCast: 1, e: 0xffbe72, ek: .45, two: 1 }); M('opal', { c: 0xfff6e6, r: .3, noCast: 1, e: 0xffcf8c, ek: 2.2 }); M('led', { c: 0xffffff, r: .5, noCast: 1, e: 0xffc97c, ek: 4 }); M('spot', { c: 0xffffff, noCast: 1, e: 0xffdca6, ek: 6 });
 M('paper', { c: 0xeee7da, r: .9 }); M('bookA', { c: 0x8a5a3c, r: .8 }); M('bookB', { c: 0xd8cbb6, r: .8 }); M('bookC', { c: 0x3f4a44, r: .8 }); M('bookD', { c: 0x25262a, r: .7 });
-M('fruit', { c: 0xb5c04a, r: .4 }); M('orange', { c: 0xd98324, r: .5 }); M('hedge', { t: 'grass', c: 0x9aa58a, r: 1 }); M('panelBrown', { t: 'stucco', c: 0x54402f, r: 1 }); M('winLit', { t: 'win', c: 0x6b6b6b, r: .08, e: 0xffffff, ek: 1.5, et: 1 }); M('winDark', { c: 0x1b2024, r: .06 }); M('water', { t: 'water', c: 0x2f93a8, r: 1, nk: .5, e: 0x0c86a8, ek: .55 }); M('curb', { t: 'stucco', c: 0xe9e0d2, r: 1 }); M('ledOut', { c: 0xfff0d8, r: .5, noCast: 1, e: 0xffc164, ek: 5 }); M('poolLed', { c: 0xe8ffff, r: .5, noCast: 1, e: 0x58dcff, ek: 2.6 }); M('bloomWhite', { c: 0xeee6e4, r: .7, two: 1 }); M('canvasTop', { t: 'linen', c: 0xc99a66, two: 1 }); M('concrete', { t: 'stucco', c: 0xb8ada0, r: 1 }); M('palmBark', { t: 'palmBark' });
+M('fruit', { c: 0xb5c04a, r: .4 }); M('orange', { c: 0xd98324, r: .5 }); M('hedge', { t: 'grass', c: 0x9aa58a, r: 1 }); M('panelBrown', { t: 'stucco', c: 0x54402f, r: 1 }); M('winLit', { t: 'win', c: 0x6b6b6b, r: .08, e: 0xffffff, ek: 1.5, et: 1 }); M('winDark', { c: 0x1b2024, r: .06 }); M('water', { c: 0x6fb3bb, r: .03, e: 0x4fd6e2, ek: .9 }); M('curb', { t: 'stucco', c: 0xe9e0d2, r: 1 }); M('ledOut', { c: 0xfff0d8, r: .5, noCast: 1, e: 0xffc164, ek: 5 }); M('poolLed', { c: 0xe8ffff, r: .5, noCast: 1, e: 0x58dcff, ek: 2.6 }); M('bloomWhite', { c: 0xeee6e4, r: .7, two: 1 }); M('canvasTop', { t: 'linen', c: 0xc99a66, two: 1 }); M('concrete', { t: 'stucco', c: 0xb8ada0, r: 1 }); M('palmBark', { t: 'palmBark' });
 for (const a of ['art1', 'art2', 'art3', 'art4']) M(a, { t: a, r: .85 });
 { const seen = new Set(); for (const e of Object.values(JSON.parse(fs.readFileSync('out/tex/ph_index.json')))) if (typeof e === 'string' && !seen.has(e)) { seen.add(e); M(e, { t: e, two: fs.existsSync(`out/tex/${e}_c.png`) ? 1 : 0 }); } }
 // green the scanned leaves towards the garden palette
@@ -121,7 +125,7 @@ export class Obj {
     for (const p of this.parts) p[1].applyMatrix4(m);
     for (const l of this.lights) { for (const k of ['p', 'a', 'b']) if (l[k]) l[k] = V(...l[k]).applyMatrix4(m).toArray(); if (l.d) l.d = V(...l.d).transformDirection(m).toArray(); lights.push({ room: this.room, ...l }); }
     for (const c of this.cols) { const P = [[0, 1], [2, 1], [0, 3], [2, 3]].map(([a, b]) => V(c[a], 0, c[b]).applyMatrix4(m)); colliders.push([Math.min(...P.map(p => p.x)), Math.min(...P.map(p => p.z)), Math.max(...P.map(p => p.x)), Math.max(...P.map(p => p.z))].map(v => +v.toFixed(3))); }
-    return this;
+    isolate(this); return this;
   }
 }
 // box-projected uv in metres; splits vertices where the projection axis changes; wood grain (texture v) follows the long side

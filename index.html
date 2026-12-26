@@ -61,6 +61,6 @@
 window.stuck = why => { const b = document.querySelector('#tourGo'); b.disabled = false; b.onclick = () => location.reload(); document.querySelector('#enterText').textContent = 'جرّب تاني'; document.querySelector('#startHint').textContent = why; };
 addEventListener('error', e => { if (/WebGL/i.test(e.message || '')) stuck('الجهاز مش قادر يفتح العرض ثلاثي الأبعاد دلوقتي. اقفل البرامج والتابات التقيلة وجرّب تاني.'); });
 </script>
-<script type="module" src="tour.js?13"></script>
+<script type="module" src="tour.js?14"></script>
 </body>
 </html>
