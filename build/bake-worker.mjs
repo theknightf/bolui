@@ -68,7 +68,11 @@ function gather(i, E, O, n, wn) { through = !(F[i] & 2);
   }
   O[j] = D[j] + r; O[j + 1] = D[j + 1] + g; O[j + 2] = D[j + 2] + b;
 }
-parentPort.on('message', ({ job, a, b, pass, n, nOut, wn, set }) => { A = set === 'A';
+// wall points hidden behind a skirting or a frame must never reach the light map
+function hidden(i) { const j = i * 3, nx = N[j], ny = N[j + 1], nz = N[j + 2], sg = nz >= 0 ? 1 : -1, a = -1 / (sg + nz), q = nx * ny * a, tx = 1 + sg * nx * nx * a, ty = sg * q, tz = -sg * nx, bx = q, by = sg + ny * ny * a, bz = -ny, r1 = rnd(), r2 = rnd(), n = 48, e = .0025; through = false; let back = 0;
+  for (let k = 0; k < n; k++) { let u = (k + .5) / n + r1; u -= u | 0; let v = k * .61803398875 + r2; v -= v | 0; const R = Math.sqrt(u), ph = 6.2831853 * v, x = R * Math.cos(ph), y = R * Math.sin(ph), z = Math.sqrt(1 - u); if (trace(P[j] + nx * e, P[j + 1] + ny * e, P[j + 2] + nz * e, x * tx + y * bx + z * nx, x * ty + y * by + z * ny, x * tz + y * bz + z * nz, 1.2, false) && ((hBack && !matTwo[triMat[hTri]]) || hT < .012)) back++; }
+  valid[i] = back > n * .3 ? 0 : 1; }
+parentPort.on('message', ({ job, a, b, pass, n, nOut, wn, set }) => { A = set === 'A'; if (job === 'hidden') { for (let i = a; i < b; i++) if (i >= W.vEnd && !(F[i] & 2)) { s0 = Math.imul(i + 1, 0x9E3779B1); rnd(); rnd(); hidden(i); } parentPort.postMessage(0); return; }
   const E = pass & 1 ? B0 : B1, O = pass & 1 ? B1 : B0;
   for (let i = a; i < b; i++) { if (W.keep[i] || W.day && F[i] & 2) continue; s0 = Math.imul(i + 1, 0x9E3779B1) ^ (pass * 7919); rnd(); rnd(); if (job === 'direct') { direct(i); const j = i * 3; B0[j] = D[j]; B0[j + 1] = D[j + 1]; B0[j + 2] = D[j + 2]; } else gather(i, E, O, F[i] & 2 ? nOut : n, wn); }
   parentPort.postMessage(0);
