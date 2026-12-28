@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
 import { Reflector } from './vendor/Reflector.js';
-import { Film, makeGrass } from './look.js?8';
-import { makeUI } from './ui.js?6';
+import { Film, makeGrass } from './look.js?12';
+import { makeUI } from './ui.js?8';
 
 const $ = s => document.querySelector(s), body = document.body, touch = matchMedia('(pointer: coarse)').matches;
 const EYE = 1.62, R = .2, SPEED = 1.9;
