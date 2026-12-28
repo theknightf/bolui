@@ -44,10 +44,11 @@ for (const o of openings) {
   }
 }
 // skirting: along every wall face at floor level, skipping door gaps (generated from the shell in export.mjs)
+export const SKIRTS = [];
 export function skirting(quads, isWet) {
   const by = {};
   for (const q of quads) if (q.axis !== 1 && q.b0 === 0 && q.b1 > .2 && !['Out', 'Terrace'].includes(q.room) && !isWet(q.room) && q.mat !== 'trim' && q.a1 - q.a0 > .05) {
-    const L = q.a1 - q.a0, c = (q.a0 + q.a1) / 2, o = by[q.room] ||= O(q.room, 'Skirting_' + q.room), p = q.plane + q.sign * .007;
+    const L = q.a1 - q.a0, c = (q.a0 + q.a1) / 2, o = by[q.room] ||= O(q.room, 'Skirting_' + q.room), p = q.plane + q.sign * .007; SKIRTS.push({ room: q.room, axis: q.axis, sign: q.sign, p, a0: q.a0, a1: q.a1 });
     q.axis === 0 ? o.box('trim', .014, .09, L, p, 0, c, { r: .003, seg: .25 }) : o.box('trim', L, .09, .014, c, 0, p, { r: .003, seg: .25 });
   }
   for (const o of Object.values(by)) o.place(0, 0);
