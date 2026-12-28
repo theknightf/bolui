@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%2048%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22M2%2045V19A19%2017%200%200%201%2040%2019V45ZM8%2045V19A13%2011%200%200%201%2034%2019V45M14%2045V19A7%206%200%200%201%2028%2019V45M21%2045V19%22%2F%3E%3C%2Fsvg%3E">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d2a22">
 <title>Boulevard Residence - الكومباوند</title>
 <link rel="preload" href="fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?9">
+<link rel="stylesheet" href="style.css?20">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body class="is-plan is-map">
@@ -14,23 +15,28 @@
 <div id="fade"></div>
 <div id="pins"></div>
 
+<div class="mast">
+  <div class="brand"><svg viewBox="0 0 42 48" aria-hidden="true"><path d="M2 45V19A19 17 0 0 1 40 19V45ZM8 45V19A13 11 0 0 1 34 19V45M14 45V19A7 6 0 0 1 28 19V45M21 45V19"/></svg>Boulevard Residence</div>
+  <a class="switch" href="index.html">شقة <bdi>Type U</bdi></a>
+</div>
+<p class="caption">البحيرة المثلثة · تصوّر ثلاثي الأبعاد</p>
 <header id="title">
-  <p class="proj" dir="ltr">Boulevard Residence</p>
+  <p class="proj" dir="ltr">Master Plan</p>
   <h1>الكومباوند</h1>
-  <p class="lead">امشي بين العماير والبحيرات والنادي، أو طير فوقه وشوف كل حاجة مكانها من الماستر بلان.</p>
+  <p class="lead">من البوابة الرئيسية إلى ضفاف البحيرة، تجوّل بين المباني والحدائق واختر العمارة اللي تحب تشوفها.</p>
   <dl class="facts"><div><dd>45</dd><dt>عمارة</dt></div><div><dd>2</dd><dt>بوابة</dt></div><div><dd>5</dd><dt>أدوار</dt></div></dl>
   <div id="start">
     <button id="tourGo" class="main" disabled><span id="enterText">بنجهّز الكومباوند</span></button>
-    <button id="enter" class="quiet" disabled>امشي براحتك</button>
-    <a class="quiet" href="index.html">الشقة Type U</a>
+    <button id="enter" class="quiet" disabled>تجوّل بحرية</button>
+    <button class="quiet" id="togglePlan" aria-controls="plan" aria-pressed="false">عرض الخريطة</button>
   </div>
-  <p id="startHint">أو دوس على أي عمارة في الخريطة وابدأ من قدامها.</p>
+  <p id="startHint" role="status"></p>
 </header>
 
 <section id="plan" aria-label="خريطة الكومباوند">
   <svg id="planSvg" role="group" aria-label="دوس على أي عمارة عشان تروح قدامها"></svg>
 </section>
-<p id="note">أماكن العماير والشوارع والبحيرات من الماستر بلان المنشور، وشكل الواجهات من صورة المشروع. الزرع والفرش والارتفاعات وتفاصيل المباني الخدمية تصوّر مقترح، ومش جزء من مواصفات البيع.</p>
+<p id="note"><a href="credits.html" style="color:var(--gold)">مصادر المجسّمات</a> · أماكن العماير والشوارع والبحيرات من الماستر بلان المنشور، وشكل الواجهات من صورة المشروع. الزرع والفرش والارتفاعات وتفاصيل المباني الخدمية تصوّر مقترح، ومش جزء من مواصفات البيع.</p>
 
 <div id="room" aria-live="polite"><strong></strong><span></span></div>
 <nav id="tools" aria-label="أدوات الجولة">
@@ -58,9 +64,25 @@
 <p id="how"></p>
 <div id="stick" aria-hidden="true"><i></i></div>
 <script>
+
+const toggle = document.getElementById('togglePlan');
+function displayPlan(open) {
+  document.body.classList.toggle('show-plan',open);
+  toggle.setAttribute('aria-pressed',String(open));
+  toggle.textContent=open?'عرض الصورة':'عرض الخريطة';
+  if (!document.getElementById('tourGo').onclick || document.getElementById('tourGo').disabled || window.__tour?.ready || window.__c?.ready)
+    document.getElementById('startHint').textContent=open?'اختر عمارة من الخريطة لبدء جولتك.':'';
+  if(open && innerWidth<=860) requestAnimationFrame(()=>document.getElementById('plan').scrollIntoView({block:'nearest'}));
+}
+toggle.onclick=()=>displayPlan(!document.body.classList.contains('show-plan'));
+document.getElementById('bigPlan').addEventListener('click',()=>displayPlan(true));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && document.body.classList.contains('is-plan')) displayPlan(false);
+});
+
 window.stuck = why => { const b = document.querySelector('#tourGo'); b.disabled = false; b.onclick = () => location.reload(); document.querySelector('#enterText').textContent = 'جرّب تاني'; document.querySelector('#startHint').textContent = why; };
 addEventListener('error', e => { if (/WebGL/i.test(e.message || '')) stuck('الجهاز مش قادر يفتح العرض ثلاثي الأبعاد دلوقتي. اقفل البرامج والتابات التقيلة وجرّب تاني.'); });
 </script>
-<script type="module" src="compound.js?18"></script>
+<script type="module" src="compound.js?32"></script>
 </body>
 </html>

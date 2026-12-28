@@ -1,3 +1,4 @@
+import {loadInteriors,furnish} from './interiors.js';
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
@@ -28,7 +29,7 @@ const el = (n, a, p = svg) => { const e = document.createElementNS(NS, n); for (
 const VB = { home: '-.15 -2.3 14.95 12.1', park: '-24 -47 58 58' }; svg.setAttribute('viewBox', VB.home);
 const clip = el('clipPath', { id: 'ink' }), ink = el('rect', { id: 'inkIn', x: -1, y: -1, width: 1.5, height: 12 }, clip); 
 { const M = T.map, P = p => 'M' + p.map(q => q.join(' ')).join('L'), b = M.bounds; el('rect', { x: b[0], y: b[1], width: b[2] - b[0], height: -b[1], class: 'green' }); el('rect', { x: b[0], y: -.01, width: 2.02 - b[0], height: 1.67, class: 'green' }); for (const r of M.blocks) el('rect', { x: r[0], y: r[1], width: r[2] - r[0], height: r[3] - r[1], class: 'block' }); for (const r of M.paths) el('path', { d: P(r.p), class: 'path', 'stroke-width': r.w }); el('path', { d: P(M.plaza) + 'Z', class: 'plaza' }); for (const p of M.pools) el('path', { d: P(p) + 'Z', class: 'pool' }); }
-const G = el('g', { 'clip-path': 'url(#ink)' }), wallsG = el('g', {}, G); const rect = (r, c, p = G) => el('rect', { x: r[0], y: r[1], width: r[2] - r[0], height: r[3] - r[1], class: c }, p);
+const G = el('g', {}), wallsG = el('g', {}, G); const rect = (r, c, p = G) => el('rect', { x: r[0], y: r[1], width: r[2] - r[0], height: r[3] - r[1], class: c }, p);
 for (const c of T.colliders) if (c[3] > 1.2 && c[0] > -.2 && c[2] < 14.8 && !T.walls.some(w => c[0] >= w[0] - .01 && c[2] <= w[2] + .01 && c[1] >= w[1] - .01 && c[3] <= w[3] + .01)) rect(c, 'furn', wallsG);
 const mask = el('mask', { id: 'cut', maskUnits: 'userSpaceOnUse', x: -1, y: -1, width: 17, height: 12 }); el('rect', { x: -1, y: -1, width: 17, height: 12, fill: '#fff' }, mask);
 const wg = el('g', { mask: 'url(#cut)' }, wallsG); for (const w of T.walls) rect(w, 'wall', wg);
@@ -50,7 +51,7 @@ for (const [k, r] of Object.entries(T.rooms)) {
 // ------------------------------------------------------------------ renderer
 const canvas = $('#view'), ren = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 ren.toneMapping = THREE.AgXToneMapping;
-const maxDpr = Math.min(devicePixelRatio, 1.5); let dpr = Math.min(maxDpr, .9), res = dpr; ren.setPixelRatio(dpr); const film = new Film(ren); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; body.classList.replace('is-walk', 'is-plan'); window.stuck('كارت الشاشة وقف العرض عشان الذاكرة. اقفل البرامج التقيلة وجرّب تاني.'); });
+const maxDpr = Math.min(devicePixelRatio, 1.5); let dpr = Math.min(maxDpr, 1), res = dpr; ren.setPixelRatio(dpr); const film = new Film(ren); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; body.classList.replace('is-walk', 'is-plan'); window.stuck('كارت الشاشة وقف العرض عشان الذاكرة. اقفل البرامج التقيلة وجرّب تاني.'); });
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, 0.05, 180); cam.rotation.order = 'YXZ';
 scene.background = new THREE.Color(0x0d2a22);
 const skyMat = new THREE.ShaderMaterial({ uniforms: { dusk: { value: 0 }, night: { value: 0 }, s0: { value: null }, s1: { value: null }, s2: { value: null } }, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;
@@ -166,9 +167,11 @@ let glow; function addGlows() { // soft halo around bare lamps
 
 async function load() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), txt = $('#enterText');
+  const interiors = loadInteriors(loader);
   const gltf = await new Promise((ok, no) => loader.load('model/apartment-type-u.web.glb?v=' + T.v, ok, e => { const p = Math.min(1, e.loaded / (e.total || 14e6)); ink.setAttribute('width', 1.5 + p * 14.5); txt.textContent = `بنجهّزها ${Math.round(p * 100)}٪`; }, no));
   await lmReady; txt.textContent = 'بنظبط الإضاءة'; await new Promise(r => setTimeout(r, 30));
   const root = gltf.scene.getObjectByName('Apartment_Type_U'), aniso = Math.min(8, ren.capabilities.getMaxAnisotropy()), cache = new Map(), mirrorMeshes = [];
+  furnish(root,await interiors,T);
   for (const n of [...root.children]) {
     const k = n.name === 'Building_Exterior' ? 'Out' : n.name.replace('Room_', ''); roomN[k] = n; const box = boxOf(k);
     n.traverse(o => {
@@ -191,7 +194,7 @@ async function load() {
   // real mirrors, drawn only while you are in the same room
   for (const [o, k] of mirrorMeshes) {
     const g = o.geometry, w = new THREE.Box3().setFromObject(o), c = w.getCenter(new THREE.Vector3()), s = w.getSize(new THREE.Vector3()), n = new THREE.Vector3().fromBufferAttribute(g.attributes.normal, 0).transformDirection(o.matrixWorld), W = Math.max(s.x, s.z), round = g.attributes.position.count > 20;
-    const r = new Reflector(round ? new THREE.CircleGeometry(W / 2, 56) : new THREE.PlaneGeometry(W, s.y), { textureWidth: 640, textureHeight: Math.round(640 * s.y / W), multisample: 4, color: 0xf4f4f2 }); r.position.copy(c).addScaledVector(n, .001); r.lookAt(c.clone().add(n)); scene.add(r); mirrors.push([r, k]); o.visible = false;
+    const r = new Reflector(round ? new THREE.CircleGeometry(W / 2, 56) : new THREE.PlaneGeometry(W, s.y), { textureWidth: touch ? 640 : 1024, textureHeight: Math.round((touch ? 640 : 1024) * s.y / W), multisample: 4, color: 0xf4f4f2 }); r.position.copy(c).addScaledVector(n, .001); r.lookAt(c.clone().add(n)); scene.add(r); mirrors.push([r, k]); o.visible = false;
   }
   room = ''; show('Lobby'); resize(); place('Lobby'); await ren.compileAsync(scene, cam).catch(() => { }); film.render(scene, cam);
   G.removeAttribute('clip-path'); ready = true; const b = $('#enter'); b.disabled = false; $('#tourGo').disabled = false; txt.textContent = 'ابدأ الجولة'; window.__tour.ready = true;
@@ -228,7 +231,7 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); target = null; vel.y
 const st = $('#stick'), nub = st.firstElementChild; const sj = e => { const r = st.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / 48, y = (e.clientY - r.top - r.height / 2) / 48; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; nub.style.transform = `translate(${x * 36}px,${y * 36}px)`; target = null; };
 st.addEventListener('pointerdown', e => { st.setPointerCapture(e.pointerId); sj(e); }); st.addEventListener('pointermove', e => { if (st.hasPointerCapture(e.pointerId)) sj(e); }); for (const n of ['pointerup', 'pointercancel']) st.addEventListener(n, () => { joy.x = joy.y = 0; nub.style.transform = ''; });
 
-function resize(r = dpr) { if (typeof r !== 'number') r = dpr; res = r; const w = innerWidth, h = innerHeight; ren.setPixelRatio(r); film.size(Math.floor(w * r), Math.floor(h * r)); ren.setSize(w, h, false); if (glow) glow.material.uniforms.h.value = h * r; cam.aspect = w / h; cam.fov = w < h ? 76 : 62; cam.updateProjectionMatrix(); dirty = 3; }
+function resize(r = dpr) { if (typeof r !== 'number') r = dpr; res = r; const w = innerWidth, h = innerHeight; ren.setPixelRatio(r); film.size(Math.floor(w * r), Math.floor(h * r)); ren.setSize(w, h, false); if (glow) glow.material.uniforms.h.value = h * r; cam.aspect = w / h; cam.fov = w < h ? 73 : 58; cam.updateProjectionMatrix(); dirty = 3; }
 addEventListener('resize', resize);
 const live = () => { if (grass) { grass.visible = room === 'Garden' || room === 'Terrace'; grass.material.uniforms.eye.value.copy(cam.position); } dome.position.copy(cam.position); };
 let wet = 0, last = performance.now(), slow = 0, fast = 0;
