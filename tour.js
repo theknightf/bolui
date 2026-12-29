@@ -167,6 +167,16 @@ let glow; function addGlows() { // soft halo around bare lamps
   glow = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { i: { value: new THREE.Vector2() }, h: { value: 800 } }, vertexShader: 'attribute vec2 k; uniform vec2 i; uniform float h; varying float a; void main(){ a = k.x > .5 ? i.y : i.x; vec4 p = modelViewMatrix * vec4(position,1.); p.z += .16; gl_Position = projectionMatrix * p; gl_PointSize = min(h * k.y / max(.3, -p.z), 420.); }', fragmentShader: 'varying float a; void main(){ float d = length(gl_PointCoord - .5) * 2.; float g = exp(-d * d * 7.) * (1. - smoothstep(.7, 1., d)); gl_FragColor = vec4(vec3(1., .62, .26) * g * a * .14, 1.); }' })); glow.frustumCulled = false; glow.renderOrder = 5; scene.add(glow);
 }
 
+// Shower panes are baked as the shared glass material. Isolate them by their
+// named model object and room so the windows and terrace glass stay clear.
+function isShowerGlass(mesh, roomNode, room) {
+  if (mesh.material.name !== 'glass' || !['Bath', 'MasterWC'].includes(room)) return false;
+  for (let node = mesh; node && node !== roomNode; node = node.parent) {
+    if (/^Shower(?:_\d+)*$/.test(node.name)) return true;
+  }
+  return false;
+}
+
 async function load() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), txt = $('#enterText');
   const interiors = loadInteriors(loader);
@@ -177,11 +187,13 @@ async function load() {
   for (const n of [...root.children]) {
     const k = n.name === 'Building_Exterior' ? 'Out' : n.name.replace('Room_', ''); roomN[k] = n; const box = boxOf(k);
     n.traverse(o => {
-      if (!o.isMesh) return; const src = o.material, kind = o.geometry.attributes.uv1 ? 'BAKE_MAP' : 'BAKE_VERT', key = src.name + k + kind;
+      if (!o.isMesh) return; const src = o.material, kind = o.geometry.attributes.uv1 ? 'BAKE_MAP' : 'BAKE_VERT', frosted = isShowerGlass(o, n, k), key = src.name + k + kind + (frosted ? ':frosted' : '');
       if (src.name === 'mirror') mirrorMeshes.push([o, k]);
       let m = cache.get(key);
       if (!m) {
         m = src.clone(); m.name = src.name; for (const t of ['map', 'normalMap', 'roughnessMap']) if (m[t]) m[t].anisotropy = aniso; m.metalnessMap = null; if (m.emissiveMap) m.emissiveMap.anisotropy = aniso; m.vertexColors = false;
+        // Satin frost: diffuse highlights and a soft, nearly opaque milky pane.
+        if (frosted) { m.color.setHex(0xe9efed); m.roughness = .88; m.metalness = 0; m.opacity = .92; }
         if (src.userData.emissiveStrength) m.emissiveIntensity = src.userData.emissiveStrength; if (m.transparent) { m.depthWrite = false; if (m.name === 'glass') m.side = THREE.FrontSide, m.side = THREE.DoubleSide; }
         if (m.alphaTest > 0) { m.alphaToCoverage = true; m.forceSinglePass = true; } m.userData = { room: k, base: m.emissiveIntensity }; patch(m, kind, box); cache.set(key, m); mats.push(m);
       }
