@@ -7,17 +7,23 @@
 <meta name="theme-color" content="#0d2a22">
 <title>Boulevard Residence - الكومباوند</title>
 <link rel="preload" href="fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?20">
+<link rel="stylesheet" href="style.css?36">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body class="is-plan is-map">
 <canvas id="view" tabindex="0" aria-label="جولة في الكومباوند"></canvas>
 <div id="fade"></div>
 <div id="pins"></div>
+<button id="unit">شقة Type U</button>
+<button id="entryPin" hidden>ادخل الشقة</button>
+<dialog id="suite" aria-label="شقة Type U">
+  <p id="arrival" role="status"></p>
+  <button id="outside">العودة للكمباوند</button>
+</dialog>
 
 <div class="mast">
   <div class="brand"><svg viewBox="0 0 42 48" aria-hidden="true"><path d="M2 45V19A19 17 0 0 1 40 19V45ZM8 45V19A13 11 0 0 1 34 19V45M14 45V19A7 6 0 0 1 28 19V45M21 45V19"/></svg>Boulevard Residence</div>
-  <a class="switch" href="index.html">شقة <bdi>Type U</bdi></a>
+  <a class="switch" href="#type-u">شقة <bdi>Type U</bdi></a>
 </div>
 <p class="caption">البحيرة المثلثة · تصوّر ثلاثي الأبعاد</p>
 <header id="title">
@@ -83,6 +89,6 @@ document.addEventListener('keydown',e=>{
 window.stuck = why => { const b = document.querySelector('#tourGo'); b.disabled = false; b.onclick = () => location.reload(); document.querySelector('#enterText').textContent = 'جرّب تاني'; document.querySelector('#startHint').textContent = why; };
 addEventListener('error', e => { if (/WebGL/i.test(e.message || '')) stuck('الجهاز مش قادر يفتح العرض ثلاثي الأبعاد دلوقتي. اقفل البرامج والتابات التقيلة وجرّب تاني.'); });
 </script>
-<script type="module" src="compound.js?35"></script>
+<script type="module" src="compound.js?36"></script>
 </body>
 </html>

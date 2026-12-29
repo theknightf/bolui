@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>if(window===top)location.replace('compound.html'+location.search+location.hash)</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%2048%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22M2%2045V19A19%2017%200%200%201%2040%2019V45ZM8%2045V19A13%2011%200%200%201%2034%2019V45M14%2045V19A7%206%200%200%201%2028%2019V45M21%2045V19%22%2F%3E%3C%2Fsvg%3E">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d2a22">
 <title>Boulevard Residence - Type U</title>
 <link rel="preload" href="fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?20">
+<link rel="stylesheet" href="style.css?36">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body class="is-plan">
@@ -81,9 +82,11 @@ document.addEventListener('keydown',e=>{
 });
 
 // if the graphics card refuses, say so and offer a way out instead of loading forever
-window.stuck = why => { const b = document.querySelector('#tourGo'); b.disabled = false; b.onclick = () => location.reload(); document.querySelector('#enterText').textContent = 'جرّب تاني'; document.querySelector('#startHint').textContent = why; };
+window.stuck = why => { parent.postMessage("unit-error",location.origin); const b = document.querySelector('#tourGo'); b.disabled = false; b.onclick = () => location.reload(); document.querySelector('#enterText').textContent = 'جرّب تاني'; document.querySelector('#startHint').textContent = why; };
 addEventListener('error', e => { if (/WebGL/i.test(e.message || '')) stuck('الجهاز مش قادر يفتح العرض ثلاثي الأبعاد دلوقتي. اقفل البرامج والتابات التقيلة وجرّب تاني.'); });
 </script>
-<script type="module" src="tour.js?36"></script>
+<script type="module">
+if(window!==top) import('./tour.js?37').catch(e=>{console.error(e);parent.postMessage('unit-error',location.origin)});
+</script>
 </body>
 </html>

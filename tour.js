@@ -147,7 +147,8 @@ const roomN = {}, mirrors = []; let door, doorT = 0, mats = [];
 const boxOf = k => { const r = T.rooms[k]?.r; return r && k !== 'Terrace' && k !== 'Garden' ? { min: new THREE.Vector3(r[0], 0, r[1]), max: new THREE.Vector3(r[2], T.H, r[3]), pos: new THREE.Vector3((r[0] + r[2]) / 2, 1.35, (r[1] + r[3]) / 2) } : null; };
 const PROBE = { Living: [11.3, 1.4, 4.3], Bath: [5.4, 1.4, 5.7], Kitchen: [7.9, 1.4, 5.7], MasterWC: [2.95, 1.4, 7.7], Dressing: [1.4, 1.4, 7.6], Terrace: [1, 1.5, 1.2], Garden: [4.5, 2.4, -17], Out: [6, 2.4, -6], Lobby: [13, 1.4, 8.6] };
 
-let pm, mode = 'day', lampsOn = true, stale = [], fadeMode = null; const env = {}, cur = {};
+const arrivalMode=new URLSearchParams(location.search).get('inside');
+let pm, mode = ['day','dusk','night'].includes(arrivalMode)?arrivalMode:'day', lampsOn = true, stale = [], fadeMode = null; const env = {}, cur = {};
 const cubeRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
 function probe(k) { film.ssr.histOn.value = 0; const c = new THREE.CubeCamera(.05, 180, cubeRT), b = boxOf(k), tm = ren.toneMapping; c.position.set(...(PROBE[k] || b.pos.toArray())); ren.toneMapping = THREE.NoToneMapping; const g = glow?.visible; if (glow) glow.visible = false; const gv = grass?.visible; if (grass) grass.visible = false; show(k); for (const [m] of mirrors) m.visible = false; c.update(ren, scene); env[k] = pm.fromCubemap(cubeRT.texture, env[k] || null); ren.toneMapping = tm; if (glow) glow.visible = g; if (grass) grass.visible = gv; show(room || 'Lobby'); }
 const EYES = { day: { Kitchen: 1.75, Bath: 1.7, MasterWC: 1.75, GuestWC: 1.8, Dressing: 1.5, Corridor: 1.5, Lobby: 1.6, Garden: .92, Terrace: .95 }, dusk: { Garden: 1.1 }, night: { Garden: 1.25, Terrace: 1.2, Kitchen: 1.1 } }; for (const [k, v] of Object.entries(T.day || {})) EYES.day[k] = v; let expK = 1, expB = 1; const eye = () => EYES[mode][room] || 1;
@@ -212,6 +213,14 @@ async function load() {
   }
   room = ''; show('Lobby'); resize(); place('Lobby'); await ren.compileAsync(scene, cam).catch(() => { }); film.render(scene, cam);
   G.removeAttribute('clip-path'); ready = true; const b = $('#enter'); b.disabled = false; $('#tourGo').disabled = false; txt.textContent = 'ابدأ الجولة'; window.__tour.ready = true;
+  if(window!==top){
+    body.dataset.mode=mode;
+    for(const button of document.querySelectorAll('#mood [data-m]'))button.setAttribute('aria-pressed',button.dataset.m===mode);
+    $('.switch').onclick=e=>{e.preventDefault();parent.postMessage('unit-exit',location.origin)};
+    $('#full').onclick=()=>parent.document.fullscreenElement?parent.document.exitFullscreen():parent.document.documentElement.requestFullscreen?.();
+    $('#enter').click();
+    parent.postMessage('unit-ready',location.origin);
+  }
 }
 
 // ------------------------------------------------------------------ walking

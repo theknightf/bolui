@@ -179,3 +179,26 @@ h1,.is-map h1 {font-size:clamp(3rem,5.5vw,5.5rem);margin:14px 0;line-height:1.12
   #tools button,#mood button{font-size:.78rem;padding:0 3px}
   .is-walk #plan{border-radius:16px}
 }
+#suite{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;color:white;background:#12211e url('model/residence.jpg') center/cover}
+#suite::backdrop{background:#071510}
+#suite iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .45s}
+#suite.entered iframe{opacity:1}
+#suite.entered #arrival{display:none}
+#arrival,#outside,#entryPin,#unit{position:fixed;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:32px;border:1px solid #fff6;box-shadow:var(--rim);background:var(--glass);backdrop-filter:blur(20px);color:var(--cream)}
+#arrival,#entryPin{left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+#unit,#outside{left:50%;transform:translateX(-50%);top:var(--edge)}
+#entryPin,#unit{background:linear-gradient(130deg,#fff1d4,#ebc78c);color:#152825}
+#entryPin::after,#unit::after{content:'↗'}
+.is-plan #unit,.is-plan #entryPin,.carded #entryPin,.carded #unit{display:none}
+@media(max-width:1250px){
+ #unit,#outside{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;font-size:.8rem;padding:8px 14px;white-space:nowrap}
+ .is-walk #unit{top:122px;bottom:auto;left:12px;transform:none}
+ #suite.entered #outside{top:122px;bottom:auto;left:12px;transform:none}
+ .is-walk #room{max-width:53vw}
+}
+
+body.is-walk:has(#entryPin:not([hidden])) #unit {display:none}
+#suite:not(.entered)::before{content:'';position:absolute;inset:0;background:#08181566;backdrop-filter:blur(7px)}
+#arrival{max-width:90%;white-space:normal;text-align:center}
+@media(min-width:861px) and (max-width:1250px){.is-walk #unit,#suite.entered #outside{top:144px;left:var(--edge)}}
+@media(max-width:860px){#entryPin{font-size:.77rem;padding:9px 13px}}
