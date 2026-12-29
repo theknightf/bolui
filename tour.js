@@ -51,7 +51,9 @@ for (const [k, r] of Object.entries(T.rooms)) {
 // ------------------------------------------------------------------ renderer
 const canvas = $('#view'), ren = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 ren.toneMapping = THREE.AgXToneMapping;
-const maxDpr = Math.min(devicePixelRatio, 1.5); let dpr = Math.min(maxDpr, 1), res = dpr; ren.setPixelRatio(dpr); const film = new Film(ren); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; body.classList.replace('is-walk', 'is-plan'); window.stuck('كارت الشاشة وقف العرض عشان الذاكرة. اقفل البرامج التقيلة وجرّب تاني.'); });
+// Use the same render scale for walking, turning and still views.
+const renderScale = () => Math.min(1.5, Math.max(1, window.devicePixelRatio || 1));
+let dpr = renderScale(); ren.setPixelRatio(dpr); const film = new Film(ren); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; body.classList.replace('is-walk', 'is-plan'); window.stuck('كارت الشاشة وقف العرض عشان الذاكرة. اقفل البرامج التقيلة وجرّب تاني.'); });
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, 0.05, 180); cam.rotation.order = 'YXZ';
 scene.background = new THREE.Color(0x0d2a22);
 const skyMat = new THREE.ShaderMaterial({ uniforms: { dusk: { value: 0 }, night: { value: 0 }, s0: { value: null }, s1: { value: null }, s2: { value: null } }, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;
@@ -231,10 +233,10 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); target = null; vel.y
 const st = $('#stick'), nub = st.firstElementChild; const sj = e => { const r = st.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / 48, y = (e.clientY - r.top - r.height / 2) / 48; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; nub.style.transform = `translate(${x * 36}px,${y * 36}px)`; target = null; };
 st.addEventListener('pointerdown', e => { st.setPointerCapture(e.pointerId); sj(e); }); st.addEventListener('pointermove', e => { if (st.hasPointerCapture(e.pointerId)) sj(e); }); for (const n of ['pointerup', 'pointercancel']) st.addEventListener(n, () => { joy.x = joy.y = 0; nub.style.transform = ''; });
 
-function resize(r = dpr) { if (typeof r !== 'number') r = dpr; res = r; const w = innerWidth, h = innerHeight; ren.setPixelRatio(r); film.size(Math.floor(w * r), Math.floor(h * r)); ren.setSize(w, h, false); if (glow) glow.material.uniforms.h.value = h * r; cam.aspect = w / h; cam.fov = w < h ? 73 : 58; cam.updateProjectionMatrix(); dirty = 3; }
+function resize() { const r = dpr = renderScale(); const w = innerWidth, h = innerHeight; ren.setPixelRatio(r); film.size(Math.floor(w * r), Math.floor(h * r)); ren.setSize(w, h, false); if (glow) glow.material.uniforms.h.value = h * r; cam.aspect = w / h; cam.fov = w < h ? 73 : 58; cam.updateProjectionMatrix(); dirty = 3; }
 addEventListener('resize', resize);
 const live = () => { if (grass) { grass.visible = room === 'Garden' || room === 'Terrace'; grass.material.uniforms.eye.value.copy(cam.position); } dome.position.copy(cam.position); };
-let wet = 0, last = performance.now(), slow = 0, fast = 0;
+let wet = 0, last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); const raw = now - last, dt = Math.min(.05, raw / 1000); last = now; if (!ready || !walking) return;
   let fx = joy.x, fy = -joy.y; const K = c => keys.has(c); if (K('KeyW') || K('ArrowUp')) fy = 1; if (K('KeyS') || K('ArrowDown')) fy = -1; if (K('KeyD')) fx = 1; if (K('KeyA')) fx = -1; if (K('ArrowLeft') || K('KeyQ')) tYaw += 1.7 * dt; if (K('ArrowRight') || K('KeyE')) tYaw -= 1.7 * dt;
@@ -249,12 +251,11 @@ function frame(now) {
   if (moving) { setRoom(roomAt(pos.x, pos.z)); sync(); }
   ui?.frame(room);
   const pool = !moving && (room === 'Garden' || room === 'Terrace') && T.map.pools.some(p => p.some(q => Math.hypot(q[0] - pos.x, q[1] - pos.z) < 7)) && now - wet > 55; if (moving || pool) uTime.value += Math.min(.1, (now - wet) / 1000); if (moving || pool) { wet = now; if (pool) dirty = Math.max(dirty, 1); }
-  if (dirty <= 0 && film.ok && film.n < 20 && !stale.length && !fadeMode) { if (res < maxDpr) resize(maxDpr); dirty = 0; live(); film.render(scene, cam, true); window.__tour.frames++; } // standing still: keep refining
+  if (dirty <= 0 && film.ok && film.n < 20 && !stale.length && !fadeMode) { dirty = 0; live(); film.render(scene, cam, true); window.__tour.frames++; } // standing still: keep refining
   else if (dirty > 0) { // draw only when something changed, and soften resolution if the graphics chip struggles
-    if (moving && res !== dpr) resize(); dirty--; live(); film.render(scene, cam); window.__tour.frames++;
-    if (moving) { if (raw > 42) slow++; else if (raw < 22) fast++; if (slow > 25 && dpr > .75) { dpr = Math.max(.75, dpr * .85); slow = fast = 0; resize(); } if (fast > 400 && dpr < maxDpr) { dpr = Math.min(maxDpr, dpr * 1.1); slow = fast = 0; resize(); } }
+    dirty--; live(); film.render(scene, cam); window.__tour.frames++;
   }
 }
-window.__tour = { mood: (m, l = true) => { lampsOn = l; mode = m; setMode(m); fadeMode = null; apply(goal()); for (const k of [room, ...(SEE[room] || [])]) if (roomN[k]) probe(k); stale = []; }, ready: false, frames: 0, go: k => { opened = true; doorT = 1; place(k); if (!walking) walk(); }, ui, look: (x, z, tx, ty, tz) => { SPOT._ = [x, z, tx, ty, tz]; opened = true; doorT = 1; const k = roomAt(x, z); SPOT[k + '_'] = 0; const s = SPOT[k]; SPOT[k] = SPOT._; place(k); SPOT[k] = s; if (!walking) walk(); }, step, blocked, pos, ren, scene, cam, state: () => ({ room, dpr, x: pos.x, z: pos.z, calls: ren.info.render.calls, tris: ren.info.render.triangles }), draw: (n = 12) => { trim(); if (res < maxDpr) resize(maxDpr); live(); film.render(scene, cam); for (let i = 1; i < n; i++) film.render(scene, cam, true); dirty = 0; }, film, fps: (n = 12) => { const gl = ren.getContext(), b = new Uint8Array(4), f = () => { film.render(scene, cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); }; resize(); trim(); live(); f(); const a = performance.now(); for (let i = 0; i < n; i++) f(); return +((performance.now() - a) / n).toFixed(1); } };
+window.__tour = { mood: (m, l = true) => { lampsOn = l; mode = m; setMode(m); fadeMode = null; apply(goal()); for (const k of [room, ...(SEE[room] || [])]) if (roomN[k]) probe(k); stale = []; }, ready: false, frames: 0, go: k => { opened = true; doorT = 1; place(k); if (!walking) walk(); }, ui, look: (x, z, tx, ty, tz) => { SPOT._ = [x, z, tx, ty, tz]; opened = true; doorT = 1; const k = roomAt(x, z); SPOT[k + '_'] = 0; const s = SPOT[k]; SPOT[k] = SPOT._; place(k); SPOT[k] = s; if (!walking) walk(); }, step, blocked, pos, ren, scene, cam, state: () => ({ room, dpr, x: pos.x, z: pos.z, calls: ren.info.render.calls, tris: ren.info.render.triangles }), draw: (n = 12) => { trim(); live(); film.render(scene, cam); for (let i = 1; i < n; i++) film.render(scene, cam, true); dirty = 0; }, film, fps: (n = 12) => { const gl = ren.getContext(), b = new Uint8Array(4), f = () => { film.render(scene, cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); }; resize(); trim(); live(); f(); const a = performance.now(); for (let i = 0; i < n; i++) f(); return +((performance.now() - a) / n).toFixed(1); } };
 requestAnimationFrame(frame);
 load().catch(e => { console.error(e); window.stuck('الشقة ما اتحمّلتش. لو فاتح الملف مباشرة، شغّله من ملف "شغّل الجولة".'); });
